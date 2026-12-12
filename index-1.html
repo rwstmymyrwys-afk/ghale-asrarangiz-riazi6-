@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قلعه اسرارآمیز | ریاضی ششم</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(145deg,#171334,#30205b 55%,#111827);color:#fff;min-height:100vh;padding:18px}
+main{max-width:620px;margin:18px auto;background:#211b42;border:1px solid #7968a8;border-radius:24px;padding:22px;box-shadow:0 18px 50px #090617}
+.hero{text-align:center;padding:18px 8px 22px;background:linear-gradient(135deg,#463478,#29204f);border-radius:18px}
+.castle{font-size:64px}.sub{color:#d8cafa;font-size:14px}.stats{display:flex;justify-content:space-between;gap:10px;margin:18px 0}.pill{background:#34295d;border-radius:999px;padding:9px 13px;font-size:13px}
+.track{display:flex;gap:6px;margin:18px 0}.track span{height:8px;flex:1;background:#51466e;border-radius:8px}.track span.done{background:#46d6a0}
+.question{background:#302754;border:1px solid #65568c;padding:18px;border-radius:16px;font-size:18px;line-height:1.9}
+.answers{display:grid;gap:10px;margin:16px 0}.answers button,.action{border:1px solid #7868a5;background:#3a3060;color:white;border-radius:13px;padding:13px;font-size:16px;font-family:inherit;cursor:pointer}.answers button.selected{border:2px solid #d6b7ff;background:#59458a}.answers button:disabled{opacity:.8;cursor:default}
+.action{background:#7c54c9;border:0;width:100%;font-weight:bold;margin-top:8px}.action:disabled{opacity:.45}
+.feedback{background:#1b493f;border:1px solid #45c99b;padding:14px;border-radius:14px;line-height:1.8;margin:14px 0}.wrong{background:#533039;border-color:#d98585}
+.small{color:#c9c0df;font-size:12px;line-height:1.8;text-align:center;margin-top:18px}
+h1{font-size:26px;margin:8px 0}h2{font-size:20px;margin:8px 0}
+</style></head>
+<body><main>
+<section class="hero"><div class="castle">🏰</div><h1>قلعه اسرارآمیز</h1><div class="sub">ماجراجویی ریاضی پایه ششم</div><p>پنج قفل ریاضی را باز کن و به گنج طلایی برس!</p></section>
+<div class="stats"><span class="pill" id="stage">مرحله ۱ از ۵</span><span class="pill" id="score">امتیاز: ۰ از ۱۰۰</span></div>
+<div class="track" id="track"><span></span><span></span><span></span><span></span><span></span></div>
+<section id="game"><h2 id="qtitle">🗝️ معمای شماره ۱</h2><div class="question" id="question"></div><div class="answers" id="answers"></div><button class="action" id="check" disabled>بررسی جواب 🔍</button><div id="feedback"></div></section>
+<p class="small">این بازی آموزشی برای تمرین ریاضی ششم ساخته شده است.</p></main>
+<script>
+const qs=[
+{q:"نگهبان قلعه می‌پرسد: حاصل ۳٫۶ + ۲٫۴۵ چند است؟",o:["۵٫۹۵","۶٫۰۵","۶٫۵","۶٫۰۵۰"],a:1,w:"۶٫۰۵",why:"۳٫۶۰ را با ۲٫۴۵ جمع می‌کنیم و حاصل ۶٫۰۵ می‌شود."},
+{q:"کلید دوم: حاصل ۷٫۲ × ۱۰ چیست؟",o:["۷٫۲","۷۲","۰٫۷۲","۷۲۰"],a:1,w:"۷۲",why:"در ضرب عدد اعشاری در ۱۰، ممیز یک رقم به راست می‌رود."},
+{q:"معمای سوم: سه‌چهارمِ ۲۰ چند می‌شود؟",o:["۱۰","۱۲","۱۵","۱۸"],a:2,w:"۱۵",why:"۲۰ را بر ۴ تقسیم می‌کنیم و در ۳ ضرب می‌کنیم: ۱۵."},
+{q:"قفل چهارم: حاصل ۴٫۸ ÷ ۲ چیست؟",o:["۲٫۴","۲٫۸","۲٫۲","۲۴"],a:0,w:"۲٫۴",why:"۴٫۸ را نصف می‌کنیم؛ حاصل ۲٫۴ است."},
+{q:"آخرین معما: کدام عدد بزرگ‌تر است؟",o:["۰٫۶۵","۰٫۷","برابرند","۰٫۰۷"],a:1,w:"۰٫۷",why:"۰٫۷ را می‌توان ۰٫۷۰ نوشت؛ ۰٫۷۰ از ۰٫۶۵ بزرگ‌تر است."}];
+let n=0,score=0,choice=null,locked=false;const $=id=>document.getElementById(id);
+function render(){$('stage').textContent=`مرحله ${n+1} از ۵`;$('score').textContent=`امتیاز: ${score} از ۱۰۰`;$('qtitle').textContent=`🗝️ معمای شماره ${n+1}`;$('question').textContent=qs[n].q;$('feedback').innerHTML='';$('check').textContent='بررسی جواب 🔍';$('check').disabled=true;choice=null;locked=false;$('answers').innerHTML='';qs[n].o.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>{if(locked)return;choice=i;[...$('answers').children].forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('check').disabled=false};$('answers').appendChild(b)});[...$('track').children].forEach((x,i)=>x.classList.toggle('done',i<n))}
+$('check').onclick=()=>{if(!locked){locked=true;const ok=choice===qs[n].a;if(ok)score+=20;[...$('answers').children].forEach((b,i)=>{b.disabled=true;if(i===qs[n].a)b.classList.add('selected')});$('score').textContent=`امتیاز: ${score} از ۱۰۰`;$('feedback').innerHTML=`<div class="feedback ${ok?'':'wrong'}"><strong>${ok?'🎉 آفرین! جواب درست است. +۲۰ امتیاز':'این بار درست نبود.'}</strong><br>پاسخ درست: ${qs[n].w}<br><strong>آموزش کوتاه:</strong> ${qs[n].why}</div>`;$('check').textContent=n===4?'دیدن نتیجه نهایی 🏆':'رفتن به اتاق بعدی ←'}else{if(n<4){n++;render()}else{finish()}}};
+function finish(){$('game').innerHTML=`<div class="hero"><div class="castle">🏆</div><h2>پایان ماجراجویی!</h2><h1>${score} از ۱۰۰</h1><p>${score===100?'استاد ریاضی قلعه! 👑':score>=60?'قهرمان معماها! 🥇':'ماجراجوی پرتلاش! 🌟'}</p><p>تو پنج معمای قلعه را پشت سر گذاشتی.</p></div><button class="action" onclick="location.reload()">شروع دوباره 🔄</button>`}render();
+</script></body></html>
